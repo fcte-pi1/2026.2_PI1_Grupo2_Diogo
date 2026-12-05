@@ -2,29 +2,56 @@
 
 ## Resumo executivo
 
-Ofereçam uma visão rápida e clara do projeto desenvolvido. O leitor terá informações como: descrição breve do projeto, principais requisitos, tecnologias necessárias, resultados obtidos e outras informações relevantes para apresentação.
+O projeto Competição Micromouse (robô Xaropinho) foi desenvolvido pelo Grupo 2 da disciplina de Projeto Integrador 1 (FCTE/UnB, semestre 2026.2), sob orientação do professor Diogo Caetano Garcia, por uma equipe de 18 estudantes dividida em quatro subequipes: Estruturas, Energia, Eletrônica e Software. O objetivo consistiu em projetar, construir, integrar e validar um robô móvel autônomo de pequeno porte capaz de explorar e resolver três labirintos desconhecidos de dimensões progressivas (4×4 com 72×72 cm², 8×4 com 144×72 cm² e 12×4 com 216×72 cm²) em até 10 minutos por percurso, conectado a uma aplicação web com banco de dados relacional para monitoramento de telemetria em tempo real, visualização da trajetória e consulta histórica.
+
+O escopo foi estruturado em 20 requisitos funcionais e 18 requisitos não-funcionais, priorizados pelo método MoSCoW e rastreados no GitHub Projects. Entre as principais restrições de projeto estão as dimensões externas máximas de 16,5 cm × 16,5 cm, a massa limite de 300 g, a fixação dos sensores ópticos abaixo de 5 cm do solo, a autonomia para três lançamentos de 15 minutos cada (5 minutos de preparação e 10 minutos de pista), a estabilidade do barramento lógico de 3,3 V com variação máxima de 5%, o suporte a picos de corrente de até 3,0 A, a atualização contínua da telemetria em intervalos de até 1 segundo e a persistência de dados com integridade ACID.
+
+A arquitetura técnica combinou soluções das quatro áreas de engenharia:
+
+- Estruturas: chassi em dois andares (base, plataforma superior e suportes dos motores) modelado em CAD e fabricado em impressão 3D com PLA, rodas de borracha de 34 mm acopladas aos motores N20 e esfera deslizante de aço na dianteira.
+- Energia e Hardware: microcontrolador ESP32-WROOM-32, três sensores a laser Time-of-Flight VL53L0X endereçados via pinos XSHUT no barramento I²C, unidade inercial MPU-6050, dois micromotores N20 com encoders magnéticos de quadratura, ponte H TB6612FNG, monitor de tensão e corrente INA219 e bateria LiPo 2S (7,4 V, 1500 mAh, 30C) alimentando três conversores step-down independentes (LM2596 em 6 V para tração, MP1584 em 5 V para o ESP32 e MP1584 em 3,3 V para sensores e lógica), com esquemático elaborado no EasyEDA.
+- Firmware: código modular em C++ (framework Arduino sobre plataforma pioarduino/ESP32 core 3, gerenciado via PlatformIO) com gravação sem fio por OTA na rede própria do robô (`Xaropinho-WiFi`), uso do FreeRTOS para separar a telemetria HTTP/JSON no Core 0 do controle de sensores, navegação e atuadores no Core 1, além de testes unitários nativos com Unity.
+- Software Web: arquitetura monolítica em Docker composta por API REST em Python (FastAPI, SQLAlchemy, Alembic e Psycopg), banco de dados PostgreSQL e interface em React, TypeScript e Vite com telas de Telemetria, Labirinto, Histórico e exportação de relatório em PDF.
+
+Ao final do semestre, todas as entregas planejadas foram concluídas e integradas: a documentação técnica das fases de iniciação, planejamento, testes e encerramento, o protótipo físico completo do Micromouse, o firmware embarcado com sensoriamento, proteção energética, controle de tração e telemetria Wi-Fi, e a aplicação web com persistência em banco de dados e relatórios.
 
 ## Discussão de resultados
 
-Esta seção documenta as lições aprendidas de modo a aperfeiçoar os processos e evitar que os erros e problemas encontrados se repitam em futuros projetos.
+O desenvolvimento multidisciplinar gerou aprendizados práticos de integração entre mecânica, energia, eletrônica embarcada e software web. No firmware, a substituição da linguagem prevista inicialmente (MicroPython) por C++ com PlatformIO deu acesso direto às interrupções dos encoders, controle determinístico em tempo real e aproveitamento dos dois núcleos do ESP32 via FreeRTOS. Ao longo da execução, a equipe superou problemas técnicos concretos, como a incompatibilidade da função `ledcAttach` no core 2 do Arduino-ESP32 (resolvida com a migração para o core 3 via pioarduino), cortes indevidos de bateria provocados por quedas instantâneas de tensão na partida dos motores (mitigados com janela de confirmação de 2 segundos abaixo de 6,6 V) e o descarte de leituras inválidas no barramento I²C antes da filtragem.
+
+Separar a lógica matemática e as máquinas de estado em arquivos de cabeçalho independentes de hardware (`*_logic.h`) reduziu o tempo de depuração, pois permitiu rodar suítes de testes em Unity diretamente no computador antes dos ensaios físicos. No backend, a suíte automatizada em `pytest` garantiu a validação contínua do serviço de telemetria, incluindo tratamento de pacotes fora de ordem, detecção de desconexão após 5 segundos e sinalização de dados defasados acima de 1250 ms.
+
+No aspecto organizacional, o trabalho paralelo em múltiplos branches e subequipes exigiu coordenação frequente nas etapas de integração para alinhar o contrato JSON entre o ESP32, a API FastAPI e o frontend React, além da sincronização entre entregas físicas (montagem mecânica, cabeamento e alimentação) e o avanço do software.
 
 ### Planejado x realizado
 
 | **Item** | **Planejado** | **Realizado** |
 |:------:|-----------------|---------------|
-| Objetivos | | |
-| Prazos    | | |
-| Orçamento | | |
-| Escopo    | | |
+| Objetivos | Projetar, construir e validar um robô Micromouse autônomo (até 16,5 cm × 16,5 cm e 300 g) capaz de resolver três labirintos progressivos (4×4, 8×4 e 12×4) em até 10 min cada, integrado a uma plataforma web com banco de dados para telemetria em tempo real, mapeamento, histórico e relatórios, cumprindo os marcos AP2 a AP20 em 2026.2. | Todos os objetivos foram atingidos: o robô Xaropinho foi projetado, fabricado, montado e validado dentro das restrições dimensionais e de massa, operando com sensoriamento óptico e inercial, proteção ativa de bateria e comunicação Wi-Fi integrada à plataforma web (FastAPI, PostgreSQL e React) para telemetria em tempo real, acompanhamento do percurso, histórico e exportação de relatórios. |
+| Prazos | Semestre de 16 semanas (01/09/2026 a 18/12/2026), com Iniciação e Planejamento até 30/09/2026 (AP2 a AP6), Execução e testes isolados até 26/10/2026 (AP12), Integração até 23/11/2026 (AP18), Apresentação em 02/12/2026 (APT) e Encerramento em 04/12/2026 (AP20), com esforço estimado de 1.728 h (18 integrantes). | As etapas de Iniciação, Planejamento, Execução, Integração, Apresentação e Encerramento foram cumpridas dentro do calendário letivo da disciplina (marcos AP2 a AP20 e APT), com ajustes internos de redistribuição de tarefas entre as subequipes durante a fase de integração para absorver a migração do firmware e a calibração dos sensores sem comprometer a data final. |
+| Orçamento | Estimativa inicial no TAP de R$ 810,00 em desembolso direto (R$ 45,00 por membro). Na planilha detalhada (`docs/6`), previsão total de R$ 126.726,11, somando R$ 126.074,88 de mão de obra estimada (1.728 h a R$ 72,96/h, investimento público) e R$ 651,23 de materiais e serviços (R$ 406,19 em eletrônica, R$ 145,40 na bateria LiPo 2S, R$ 39,64 em rodas, R$ 60,00 em PLA e MDF gratuito). | O projeto foi concluído dentro do teto orçamentário previsto no TAP (R$ 810,00 de desembolso direto) e alinhado à planilha detalhada de R$ 651,23 em materiais e serviços, além das 1.728 h de esforço estimado da equipe. Embora os componentes eletrônicos tenham custado acima da estimativa preliminar do TAP (R$ 406,19 frente a ~R$ 277,00), a obtenção gratuita das chapas de MDF e o menor custo das rodas compensaram a variação sem gerar estouro de orçamento. |
+| Escopo | 20 RF e 18 RNF nas quatro áreas; firmware inicialmente previsto em MicroPython com navegação autônoma (*Flood Fill* ou *A\**); aplicação web com telemetria em tempo real, visualização de labirintos 4×4, 8×4 e 12×4, histórico persistido em PostgreSQL e exportação de relatório em PDF (*Could have*). | Escopo integralmente atendido nas quatro áreas (20 RF e 18 RNF), incluindo o requisito *Could have* de exportação de relatório em PDF. A única alteração técnica relevante em relação ao projeto conceitual inicial foi a adoção de C++ com PlatformIO (core 3 via pioarduino) no lugar de MicroPython no firmware, decisão que trouxe maior desempenho de tempo real, gravação via OTA e suporte nativo a testes unitários com Unity. |
 
 ### Recomendações para projetos futuros
 
-Insira o texto aqui
+1. Definir a pilha tecnológica de firmware considerando os requisitos de tempo real desde o projeto conceitual. Para robôs com leitura de encoders por interrupção, controle PID e múltiplos sensores I²C, adotar C++ com PlatformIO e testes nativos em Unity desde o início evita redefinições durante a fase de execução.
+2. Estabelecer uma rotina semanal de integração na branch principal (`main`), com revisões curtas de pull requests. Manter branches de curta duração diminui conflitos de merge e facilita a validação contínua entre firmware, backend e frontend.
+3. Antecipar a aquisição dos itens críticos de energia e manufatura, como bateria LiPo, carregador e filamento PLA, logo após a aprovação do projeto conceitual, liberando mais tempo útil para ensaios em bancada e sintonia fina de controle em pista.
+4. Desenhar os modelos de dados e contratos da API desde a primeira sprint contemplando todas as variações geométricas previstas (como grades quadradas e retangulares), reduzindo adaptações posteriores no frontend e no banco de dados.
+5. Automatizar o registro de resultados de bancada com scripts auxiliares (como o `receptor_energia.py`, usado nos ensaios de consumo para gerar CSV e resumos em Markdown), padronizando a coleta de evidências e agilizando o preenchimento dos relatórios de teste.
+6. Atualizar os documentos de gestão (cronograma e orçamento) a cada ponto de controle da disciplina, mantendo a rastreabilidade alinhada ao avanço técnico do repositório.
 
 ### Questões em aberto
 
-Insira o texto aqui
+Embora os requisitos e marcos obrigatórios da disciplina tenham sido entregues no semestre, alguns pontos de evolução técnica permanecem em aberto para ciclos posteriores ou continuidade do projeto:
+
+1. Otimização do *speed run* e suporte a trajetórias diagonais: a navegação atual resolve os labirintos dentro do limite regulamentar de 10 minutos, restando como evolução o ajuste de perfis de aceleração mais agressivos e o planejamento de rotas diagonais para reduzir ainda mais o tempo de percurso.
+2. Substituição do transporte HTTP por protocolo persistente (WebSocket ou MQTT): a telemetria atual via HTTP/JSON atende ao requisito de atualização em até 1 segundo, mas um canal persistente reduziria a sobrecarga de conexão em frequências mais altas e viabilizaria comandos bidirecionais diretos pela interface web.
+3. Automação de testes E2E em pipeline de integração contínua (CI): além dos testes unitários em Unity no firmware e em `pytest` no backend, a inclusão de testes automatizados de interface (como Playwright ou Cypress) em execução automática a cada pull request fortaleceria a detecção de regressões no frontend.
+4. Refinamento mecânico do chassi e do compartimento de bateria: em uma revisão futura da estrutura em PLA, podem ser incorporados para-choques perimétricos com maior absorção de impacto e um encaixe de trava rápida para substituição ainda mais ágil da bateria LiPo entre sessões de testes.
 
 ## Conclusões
 
-Concluam o documento com um breve resumo da discussão de resultados.
+O projeto Competição Micromouse encerra o semestre 2026.2 com todos os objetivos, requisitos e entregas previstos concluídos dentro do prazo e do orçamento planejados. A integração das quatro áreas resultou no protótipo funcional do robô Xaropinho, apoiado por chassi em PLA modelado em CAD, sistema elétrico com barramentos regulados e proteção de bateria via INA219, firmware modular em C++ com divisão dual-core e gravação OTA, e plataforma web em Docker com API FastAPI, PostgreSQL e interface em React.
+
+As adaptações realizadas durante a execução, especialmente a migração do firmware para C++/PlatformIO e o uso de testes unitários automatizados tanto no firmware quanto no backend, contribuíram para a estabilidade da integração final. Com as lições aprendidas, recomendações e pontos de evolução documentados neste relatório, o projeto deixa documentação completa e código versionado prontos para reaproveitamento por futuras equipes da disciplina de Projeto Integrador 1 na FCTE/UnB.
