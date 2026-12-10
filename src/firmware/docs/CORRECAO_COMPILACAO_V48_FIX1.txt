@@ -7,7 +7,7 @@ com todas as chamadas atualizadas. Ajustados dois acessos no teste nativo.
 
 Arquivos alterados:
 - src/firmware/maze_planner.h
-- tests/host/test_maze_planner_v48.cpp
+- test/host/test_maze_planner_v48.cpp
 
 NAO alterados: nova pinagem, drivers de motor, encoders, lasers, giros, bateria, navegacao.
 

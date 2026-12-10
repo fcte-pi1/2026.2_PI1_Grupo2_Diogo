@@ -1,4 +1,4 @@
-> **V4.8 (16/11/2026):** integração experimental com BFS e mapa vivo. Consulte [../../LEIA_PRIMEIRO_V48.md](../../LEIA_PRIMEIRO_V48.md). O restante deste arquivo descreve versões anteriores e pode ter instruções incompatíveis.
+> **Versão atual: V4.9 (17–18/11/2026)** — navegação autônoma com BFS, mapa vivo e retorno. Consulte [docs/LEIA_PRIMEIRO_V49.md](docs/LEIA_PRIMEIRO_V49.md) e [docs/LEIA_PRIMEIRO_V48.md](docs/LEIA_PRIMEIRO_V48.md). As notas de cada versão ficam em [docs/](docs/). O restante deste arquivo descreve versões anteriores e pode ter instruções incompatíveis.
 
 <!--
 Instruções do template da disciplina para esta pasta:
@@ -24,9 +24,9 @@ Evite incluir:
 Firmware do ESP32 DevKit, feito com PlatformIO e o framework Arduino. Este documento registra o que foi implementado, como funciona, os problemas encontrados e o estado de cada parte.
 
 > [!IMPORTANT]
-> **Estado atual (integração da V4.7):** o firmware compilado hoje é a versão 4.7 de bancada, descrita em [README_V47.md](README_V47.md), com o roteiro de validação em [VALIDACAO_INTEGRACAO.md](VALIDACAO_INTEGRACAO.md). Ela ainda não foi testada na placa.
+> **Estado atual (integração da V4.7):** o firmware compilado hoje é a versão 4.7 de bancada, descrita em [docs/README_V47.md](docs/README_V47.md), com o roteiro de validação em [docs/VALIDACAO_INTEGRACAO.md](docs/VALIDACAO_INTEGRACAO.md). Ela ainda não foi testada na placa.
 >
-> As seções abaixo descrevem o firmware anterior, exceto as de energia e do giroscópio, que já valem para a V4.7. Os módulos `telemetry.cpp` e `i2c_check.cpp` continuam na pasta, mas estão fora da compilação (`build_src_filter` no `platformio.ini`), porque a V4.7 traz os seus equivalentes (`telemetry_remote.cpp` e `i2c_diagnostics.cpp`).
+> As seções abaixo descrevem o firmware anterior, exceto as de energia e do giroscópio, que já valem para a V4.7. Os módulos antigos `power.cpp`, `telemetry.cpp` e `i2c_check.cpp` foram removidos, porque a V4.7 traz os seus equivalentes (`battery.cpp`, `telemetry_remote.cpp` e `i2c_diagnostics.cpp`); eles continuam no histórico do git.
 
 ## Como compilar e testar
 
@@ -77,7 +77,7 @@ O INA219 (endereço 0x40) fica na entrada da bateria LiPo 2S e mede a tensão e 
 
 O corte fica **travado**: depois de acionado, não volta mesmo que a tensão suba quando os motores param. A exigência de 2 s evita cortes falsos pelas quedas rápidas de tensão na partida dos motores.
 
-No `setup()`, a função `verificarI2C()` confere se os cinco dispositivos do barramento respondem (INA219, MPU6050 e os três lasers) e avisa se algum laser ficou no endereço padrão 0x29, o que indica falha na troca de endereço pelo XSHUT.
+No `setup()`, a função `imprimirDiagnosticoI2C()` (em `i2c_diagnostics.cpp`) varre o barramento I2C, lista os endereços que respondem e lê o `WHO_AM_I` da IMU (0x68/0x69), o que ajuda a identificar sensor ausente ou laser que ficou no endereço padrão 0x29.
 
 ### Arquivos
 
@@ -85,7 +85,7 @@ No `setup()`, a função `verificarI2C()` confere se os cinco dispositivos do ba
 |---|---|
 | `battery.h` / `battery.cpp` | Leitura do INA219, filtro e funções `getVoltage()`, `getCurrent()`, `getPowerMilliwatt()`, `getBatteryPercent()`, `bateriaCritica()`, `bateriaBaixa()` e `sobrecorrente()` |
 | `power_logic.h` | Percentual de carga, máquina de estados da bateria (`MonitorBateria`) e regras dos limites de ensaio, sem Arduino |
-| `i2c_check.h` / `i2c_check.cpp` | Verificação dos dispositivos I2C no boot (firmware anterior, fora da compilação) |
+| `i2c_diagnostics.h` / `i2c_diagnostics.cpp` | Verificação dos dispositivos I2C no boot (substitui o antigo `i2c_check`) |
 | `config.h` | Endereço do INA219 e limites: `BAT_V_ALERTA`, `BAT_V_CORTE`, `BAT_TEMPO_CONFIRMACAO_MS`, `I_SOBRECORRENTE_MA`, `I_SOBRECORRENTE_TEMPO_MS` |
 
 No `main.cpp`, o loop chama `updateBattery()`. O `web_telemetry.cpp` para o teste em andamento quando `bateriaCritica()` fica verdadeiro e recusa novos testes com motor. A serial avisa com a linha `[ENERGIA]` quando o estado muda. O `/api/status` traz `bateriaEstado` (`NORMAL`, `BAIXA`, `CRITICA` ou `SEM_LEITURA`), `bateriaPct`, `sobrecorrente` e os limites em uso, e o painel mostra o estado no topo da página.
@@ -167,7 +167,7 @@ A correção vem **desligada por padrão**, porque os valores ainda não foram a
 
 - `test/test_imu_logic` (11 testes): média e desvio, calibração aceita e recusada, zona morta e as condições para zerar o yaw.
 - `test/test_giro_logic` (10 testes): decisão da correção e detecção de robô parado, inclusive no estouro do `millis()`.
-- `tests/host/test_giro.cpp`: simulação com rodas ideais do giro de 90° por encoder e por IMU, de correções curtas e da sequência completa (giro que para em 86°, 84,5° ou 93° e é corrigido para dentro de 1°). A simulação não tem atrito nem inércia.
+- `test/host/test_giro.cpp`: simulação com rodas ideais do giro de 90° por encoder e por IMU, de correções curtas e da sequência completa (giro que para em 86°, 84,5° ou 93° e é corrigido para dentro de 1°). A simulação não tem atrito nem inércia.
 
 ### Estado
 
@@ -207,7 +207,7 @@ A fase só vale quando as **duas rodas estão comandadas**. Movimentos com uma r
 ### Testes
 
 - `test/test_partida_logic` (10 testes): saída da roda, rampa segurada, ajuda conjunta com o limite de adiantamento e registro da janela de 50 mm.
-- `tests/host/test_partida.cpp`: simulação com atrito estático diferente em cada roda. Confere a diferença nos primeiros 50 mm do reto, a roda travada caindo no diagnóstico (reto e RPM) e o movimento de posição com uma roda só.
+- `test/host/test_partida.cpp`: simulação com atrito estático diferente em cada roda. Confere a diferença nos primeiros 50 mm do reto, a roda travada caindo no diagnóstico (reto e RPM) e o movimento de posição com uma roda só.
 
 A simulação **não reproduz o problema visto na bancada**: no reto, com uma roda que precisa de até 60 de PWM para sair, o firmware anterior e o novo dão a mesma diferença (menos de 0,3 mm). A comparação com o firmware anterior, roda esquerda leve e direita mais presa:
 
@@ -277,7 +277,7 @@ O `/api/status`, a aba do reto e o CSV mostram o modo (`centroModo`: `DUAS`, `ES
 
 - `test/test_centralizacao_logic` (17 testes): sinais do erro, assimetria, referência aprendida e fixa, volta a zero sem parede, integral congelada, limite do alvo e validação das leituras (amostra nova, borda de parede, pico isolado, leitura velha).
 - `test/test_frente_logic` (13 testes): corredor aberto com parede surgindo, parede vista que vira "sem alvo", leitura piscando, falhas, sensor parado, regras da partida, partida com o sensor piscando e corredor com sinal fraco.
-- `tests/host/test_centralizacao.cpp`: corredor de 168 mm simulado, com posição lateral e ângulo calculados das rodas e lasers a cada 60 ms com ruído e o mesmo filtro do firmware. Em 900 mm:
+- `test/host/test_centralizacao.cpp`: corredor de 168 mm simulado, com posição lateral e ângulo calculados das rodas e lasers a cada 60 ms com ruído e o mesmo filtro do firmware. Em 900 mm:
 
 | Caso | Desligada | Ligada |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 ## Compilar
 
-Abra a pasta raiz no VSCode/PlatformIO, e execute `pio run -e esp32dev`. Antes da primeira energizacao, veja `VALIDACAO_INTEGRACAO.md`. Não habilite motores com a placa sem inspeção.
+Abra a pasta raiz no VSCode/PlatformIO, e execute `pio run -e esp32dev`. Antes da primeira energizacao, veja [VALIDACAO_INTEGRACAO.md](VALIDACAO_INTEGRACAO.md). Não habilite motores com a placa sem inspeção.
 
 ## Pinagem inalterada — NOVA ELETRONICA
 
@@ -70,4 +70,4 @@ Cada VL53L0X le um valor acima da distancia real. O `config.h` tem um offset por
 
 ## Testes host incluidos
 
-Veja `tests/host/README.md` para validar o estado do labirinto e o PI de movimento numa simulacao idealizada, sem placa.
+Veja `test/host/README.md` para validar o estado do labirinto e o PI de movimento numa simulacao idealizada, sem placa.

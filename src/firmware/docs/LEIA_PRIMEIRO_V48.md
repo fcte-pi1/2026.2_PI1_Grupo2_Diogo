@@ -61,8 +61,8 @@ Recomendado: PlatformIO no VS Code, placa conectada por USB. Não habilite OTA n
 Para testes puros de lógica, com g++ no Linux/macOS:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Werror -Itests/host -Isrc/firmware src/firmware/maze_state.cpp tests/host/test_maze.cpp -o /tmp/test_maze && /tmp/test_maze
-g++ -std=c++17 -Wall -Wextra -Werror -DNAV_HOST_SIM -Itests/host -Isrc/firmware src/firmware/maze_state.cpp src/firmware/navigation.cpp tests/host/test_navigation_v48.cpp -o /tmp/test_nav && /tmp/test_nav
+g++ -std=c++17 -Wall -Wextra -Werror -Itest/host -Isrc/firmware src/firmware/maze_state.cpp test/host/test_maze.cpp -o /tmp/test_maze && /tmp/test_maze
+g++ -std=c++17 -Wall -Wextra -Werror -DNAV_HOST_SIM -Itest/host -Isrc/firmware src/firmware/maze_state.cpp src/firmware/navigation.cpp test/host/test_navigation_v48.cpp -o /tmp/test_nav && /tmp/test_nav
 ```
 
 `NAV_HOST_SIM` libera a navegação **somente no executável de teste simulado**, não é configuração para o ESP32 real.
@@ -121,7 +121,7 @@ Novos:
 - `src/firmware/maze_planner.h`, `maze_state.cpp/.h` — mapa e busca por caminhos conhecidos.
 - `src/firmware/navigation.cpp/.h` — máquina de estados e pré-checagens.
 - `src/firmware/mission_web_page.h` — painel embarcado.
-- `tests/host/test_navigation_v48.cpp`, `test_maze_planner_v48.cpp` — testes.
+- `test/host/test_navigation_v48.cpp`, `test_maze_planner_v48.cpp` — testes.
 - `src/frontend/web-micromouse/src/components/LiveMaze.tsx` — visualização ao vivo.
 
 Alterados: `src/firmware/config.h`, `main.cpp`, `web_telemetry.cpp/.h`, `telemetry_remote.cpp`, backend `app/routes/telemetry.py`, frontend `pages/LabirintoPage.tsx`, `src/backend/.env.example`.

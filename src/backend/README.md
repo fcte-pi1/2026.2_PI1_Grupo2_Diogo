@@ -1,3 +1,6 @@
+<!--
+Instruções do template da disciplina para esta pasta:
+
 # _Backend_
 
 Esta pasta deverá armazenar arquivos referentes a:
@@ -17,6 +20,7 @@ Evite incluir:
 - Arquivos temporários/específicos do sistema operacional: arquivos gerados automaticamente pelo sistema ou pelo gerenciador de arquivos (ex.: `*~`, `.DS_Store`, `Thumbs.db`).
 > [!WARNING]
 > **Não acrescente arquivos referentes ao _frontend_ nesta pasta.** Eles deverão ser armazenados na pasta [frontend](https://github.com/fcte-pi1/template/tree/main/src/frontend) deste repositório.
+-->
 
 # Backend — Micromouse
 
@@ -47,26 +51,21 @@ A estrutura principal do backend está organizada da seguinte forma:
 ```text
 backend/
 ├── app/
-│   ├── core/
-│   │   ├── __init__.py
-│   │   ├── config.py
-│   │   └── database.py
-│   │
-│   ├── __init__.py
-│   └── main.py
-│
-├── db/
-│   ├── 01-schema.sql
-│   └── README.md
-│
-├── migrations/
-│   ├── versions/
-│   ├── env.py
-│   └── script.py.mako
-│
+│   ├── core/          # configuração (config.py) e conexão com o banco (database.py)
+│   ├── models/        # modelos SQLAlchemy (execução, labirinto, caminho, métricas, eventos)
+│   ├── schemas/       # schemas Pydantic das rotas
+│   ├── routes/        # rotas de sessões e telemetria
+│   ├── services/      # telemetria e ponte WebSocket com a ESP32
+│   ├── mock/          # simulação e seed de dados para desenvolvimento
+│   └── main.py        # inicialização da API
+├── db/                # 01-schema.sql e migrations SQL
+├── migrations/        # configuração do Alembic
+├── scripts/           # demo_telemetry.py e mock_esp.py (ESP32 simulada)
+├── tests/             # testes pytest
 ├── .env.example
 ├── alembic.ini
 ├── docker-compose.yml
+├── Dockerfile
 ├── requirements.txt
 └── README.md
 ```
@@ -100,6 +99,11 @@ Contém arquivos relacionados à inicialização e estrutura do banco PostgreSQL
 ### `migrations/`
 
 Contém a configuração do Alembic e as migrations utilizadas para versionamento da estrutura do banco.
+
+### `scripts/`
+
+- `demo_telemetry.py`: envia telemetria fictícia para a API (`python scripts/demo_telemetry.py --quantidade 1200 --intervalo 0.5`).
+- `mock_esp.py`: ESP32 falsa que simula uma corrida num labirinto 4x4, servindo `/api/maze` e `/api/nav/status` como o firmware. Com `--api http://127.0.0.1:8000`, também registra a corrida no backend. Veja o cabeçalho do arquivo para o passo a passo.
 
 ---
 

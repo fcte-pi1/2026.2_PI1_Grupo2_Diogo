@@ -5,6 +5,13 @@ __pycache__
 .venv
 .pytest_cache
 # Adicione outros arquivos a serem ignorados aqui
+node_modules/
+dist/
+coverage/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
 .env
 .venv/
 __pycache__/

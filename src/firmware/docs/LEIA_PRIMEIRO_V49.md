@@ -17,7 +17,7 @@ O primeiro comando apenas verifica os hashes dos arquivos. O segundo cria cópia
 
 ```bash
 cd ~/PI1/Micromouse_V48
-bash tests/host/run_v49.sh
+bash test/host/run.sh
 pio run -e esp32dev
 ```
 
